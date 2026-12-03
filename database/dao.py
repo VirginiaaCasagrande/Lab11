@@ -7,7 +7,6 @@ class DAO:
         Implementare tutte le funzioni necessarie a interrogare il database.
         """
 
-
     # ottengo dal database tutte le tratte fino all'anno passato come parametro
     # e le salvo in una lista di oggetti Tratta
     @staticmethod

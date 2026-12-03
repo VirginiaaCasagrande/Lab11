@@ -160,8 +160,6 @@ class Model:
 
 
     def get_reachable_bfs_tree(self, start):
-
-
         albero = nx.bfs_tree(self.G, start)
         stazioni_raggiungibili = []  #Conterrà le informazioni relative alle stazioni raggiungibili
 
