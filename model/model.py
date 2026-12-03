@@ -61,11 +61,15 @@ class Model:
         :param node: una stazione (cioè un nodo del grafo)
         :return: numero di vicini diretti del nodo indicato
         """
-        #Riceve come parametro un oggetto Stazione, mentre nel grafo sono memorizzati gli ID delle stazioni.
-        #node.id recupera l'ID della stazione
-        return self.G.degree(node.id)
 
-        # TODO
+        numero_vicini = 0
+
+        for vicino in self.G.neighbors(node.id):
+            numero_vicini +=1
+
+        return numero_vicini
+
+
 
     def get_num_connected_components(self):
         """
@@ -73,10 +77,30 @@ class Model:
         :return: numero di componenti connesse
         """
 
-        #Uso il metodo di NetworkX per contare quante componenti connesse ci sono nel grafo
-        return nx.number_connected_components(self.G)
+        visitati = set()   #Insieme che conterrà tutti i nodi già visitati
+        componenti_connesse = 0   #Contatore delle componenti connesse
 
-        # TODO
+        #Scorro tutti i nodi del grafo
+        for nodo in self.G:
+            if nodo not in visitati:  #Se il nodo non è stato ancora visitato, allora ho trovato una nuova componente connessa
+                componenti_connesse +=1
+
+                #Funzione ricorsiva che visita tutti i nodi raggiungibili da quello corrente
+                def ricorsione(nodo_corrente):
+                    #Segno il nodo corrente come visitato
+                    visitati.add(nodo_corrente)
+                    #Considero tutti i vicini del nodo corrente e se il vicino non è ancora stato visitato,
+                    #continuo la visita in maniera ricorsiva
+                    for vicino in self.G.neighbors(nodo_corrente):
+                        if vicino not in visitati:
+                            ricorsione(vicino)
+
+                #Avvio la visita in profondità partendo dal nodo individuato nel ciclo esterno
+                ricorsione(nodo)
+
+        return componenti_connesse
+
+
 
     def get_reachable(self, start):
         """
