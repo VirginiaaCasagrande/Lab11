@@ -119,4 +119,68 @@ class Model:
         return a
         """
 
-        # TODO
+        #start è un oggetto stazione mentre il grafo contiene gli ID delle stazioni, quindi devo estrarre l'ID per poter
+        #utilizzarlo con NetworkX
+        start = start.id
+        a = self.get_reachable_recursive(start)
+        b = self.get_reachable_bfs_tree(start)
+
+        return b
+
+
+    def get_reachable_recursive(self, start):
+            visitati = set()   #Conterrà gli ID dei nodi già visitati
+            stazioni_raggiungibili = []  #Conterrà le stazioni raggiungibili
+
+            def ricorsione(nodo_corrente):
+                visitati.add(nodo_corrente)
+
+                #Recupero i vicini del nodo corrente e, se non sono già stati
+                #visitati, li segno come visitati
+                for vicino in self.G.neighbors(nodo_corrente):
+                    if vicino not in visitati:
+                        visitati.add(vicino)
+
+                        #Recupero dalla lista delle stazioni la stazione con lo stesso ID del vicino
+                        for stazione in self._lista_stazioni:
+                            if stazione.id == vicino:
+                                #Salvo il nome e l'ID nella lista dei risultati
+                                stazioni_raggiungibili.append((stazione.nome, stazione.localita))
+                        #Richiamo la funzione sul vicino così continuo a esplorare il grafo partendo da un nuovo nodo
+                        ricorsione(vicino)
+
+            #Avvio la ricorsione partendo dalla stazione iniziale
+            ricorsione(start)
+
+            risultato = []  #Conterrà le stringhe dei risultati già formattate
+            for nome, localita in stazioni_raggiungibili:
+                risultato.append(f'{nome} ({localita})')
+
+            return risultato
+
+
+    def get_reachable_bfs_tree(self, start):
+
+
+        albero = nx.bfs_tree(self.G, start)
+        stazioni_raggiungibili = []  #Conterrà le informazioni relative alle stazioni raggiungibili
+
+        #Scorro tutti i nodi presenti nell'albero BFS
+        for vicino in albero.nodes():
+            if vicino != start:  #escludo il nodo di partenza che non deve essere compreso nel risultato
+                #cerco nella lista delle stazioni l'oggetto con lo stesso ID del vicino e quando lo trovo
+                #salvo le informazioni necessarie nella lista dei risultati
+                for stazione in self._lista_stazioni:
+                    if stazione.id == vicino:
+                        stazioni_raggiungibili.append((stazione.nome, stazione.localita))
+
+        risultato = []  #lista che conterrà i risultati formattati
+        for nome, localita in stazioni_raggiungibili:
+            risultato.append(f'{nome} ({localita})')
+        return risultato
+
+
+
+
+
+
